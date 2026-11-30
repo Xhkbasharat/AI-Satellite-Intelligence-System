@@ -34,24 +34,30 @@ htmlcov/
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# Uploaded satellite datasets
-data/raw/*
-!data/raw/.gitkeep
+# Raw satellite data: keep folder placeholders
+data/raw/images/*
+!data/raw/images/.gitkeep
 
+data/raw/masks/*
+!data/raw/masks/.gitkeep
+
+# Processed data: keep folder placeholder
 data/processed/*
 !data/processed/.gitkeep
 
-# Model checkpoints and trained weights
+# Model checkpoints
 models/checkpoints/*
 !models/checkpoints/.gitkeep
 
+# Trained model files
 models/trained/*
 !models/trained/.gitkeep
 
-# Generated uploads and results
+# Uploaded files
 static/uploads/*
 !static/uploads/.gitkeep
 
+# Generated results
 static/results/*
 !static/results/.gitkeep
 
