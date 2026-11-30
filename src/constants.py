@@ -1,31 +1,52 @@
 
-"""Shared constants for satellite image analysis."""
-
-NUM_CLASSES = 5
+"""Shared class definitions for LoveDA land-cover segmentation."""
 
 CLASS_NAMES = {
     0: "Background",
-    1: "Water",
-    2: "Vegetation",
-    3: "Buildings",
-    4: "Bare Land",
+    1: "Building",
+    2: "Road",
+    3: "Water",
+    4: "Barren Land",
+    5: "Forest",
+    6: "Agriculture",
 }
 
-# RGB colors for segmentation visualization.
+NUM_CLASSES = len(CLASS_NAMES)
+
 CLASS_COLORS = {
-    0: (45, 45, 55),
-    1: (30, 120, 255),
-    2: (35, 180, 90),
-    3: (240, 75, 85),
-    4: (245, 195, 65),
+    0: (0, 0, 0),
+    1: (220, 50, 50),
+    2: (255, 165, 0),
+    3: (40, 120, 230),
+    4: (190, 160, 110),
+    5: (40, 160, 70),
+    6: (220, 210, 50),
 }
+
+IGNORE_INDEX = 255
 
 
 def get_class_name(class_id):
-    """Return a readable class name."""
+    """Return a land-cover class name for a class ID."""
     return CLASS_NAMES.get(class_id, "Unknown")
 
 
-def get_class_color(class_id):
-    """Return an RGB color for a segmentation class."""
-    return CLASS_COLORS.get(class_id, (255, 255, 255))
+def validate_class_mask(mask):
+    """Check that a segmentation mask contains supported class IDs."""
+    import numpy as np
+
+    mask = np.asarray(mask)
+
+    if mask.ndim != 2:
+        raise ValueError("A segmentation mask must be a 2D array.")
+
+    valid_ids = set(CLASS_NAMES) | {IGNORE_INDEX}
+    found_ids = set(np.unique(mask).tolist())
+    invalid_ids = found_ids - valid_ids
+
+    if invalid_ids:
+        raise ValueError(
+            f"Mask contains unsupported class IDs: {sorted(invalid_ids)}"
+        )
+
+    return True
