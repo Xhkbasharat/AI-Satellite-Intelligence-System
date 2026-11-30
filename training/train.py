@@ -1,181 +1,200 @@
 
-import os
+import argparse
+import random
+from pathlib import Path
+
+import numpy as np
 import torch
 import torch.nn as nn
-
-from torch.utils.data import DataLoader, random_split
-from torch.optim import Adam
+from torch.utils.data import DataLoader
 
 from config import Config
+from training.manifest_dataset import LoveDAManifestDataset
 from src.segmentation import UNet
-from training.dataset import SatelliteDataset
 
 
-def train_model():
+def set_seed(seed):
+    """Set random seeds for reproducible experiments."""
 
-    # Select training device
-    device = torch.device(
-        "cuda" if torch.cuda.is_available()
-        else "cpu"
-    )
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
 
-    print(f"Training device: {device}")
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
 
-    # Dataset paths
-    image_dir = os.path.join(
-        Config.RAW_DATA_DIR,
-        "images"
-    )
 
-    mask_dir = os.path.join(
-        Config.RAW_DATA_DIR,
-        "masks"
-    )
+def train_one_epoch(model, loader, criterion, optimizer, device):
+    """Run one training epoch."""
 
-    # Load dataset
-    dataset = SatelliteDataset(
-        image_dir=image_dir,
-        mask_dir=mask_dir
-    )
+    model.train()
+    running_loss = 0.0
+    sample_count = 0
 
-    if len(dataset) < 2:
-        raise ValueError(
-            "At least two labeled image samples "
-            "are required for training."
-        )
+    for images, masks in loader:
+        images = images.to(device)
+        masks = masks.to(device)
 
-    # Split dataset
-    train_size = int(len(dataset) * 0.8)
-    validation_size = len(dataset) - train_size
+        optimizer.zero_grad()
 
-    generator = torch.Generator().manual_seed(42)
+        outputs = model(images)
+        loss = criterion(outputs, masks)
 
-    train_dataset, validation_dataset = random_split(
-        dataset,
-        [train_size, validation_size],
-        generator=generator
-    )
+        loss.backward()
+        optimizer.step()
 
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size=Config.BATCH_SIZE,
-        shuffle=True,
-        num_workers=0
-    )
+        batch_size = images.size(0)
+        running_loss += loss.item() * batch_size
+        sample_count += batch_size
 
-    validation_loader = DataLoader(
-        validation_dataset,
-        batch_size=Config.BATCH_SIZE,
-        shuffle=False,
-        num_workers=0
-    )
+    return running_loss / max(sample_count, 1)
 
-    # Initialize U-Net
-    model = UNet().to(device)
 
-    # Loss and optimizer
-    criterion = nn.CrossEntropyLoss()
+def validate(model, loader, criterion, device):
+    """Calculate validation loss."""
 
-    optimizer = Adam(
-        model.parameters(),
-        lr=Config.LEARNING_RATE
-    )
+    model.eval()
+    running_loss = 0.0
+    sample_count = 0
 
-    best_validation_loss = float("inf")
-
-    os.makedirs(
-        Config.CHECKPOINT_DIR,
-        exist_ok=True
-    )
-
-    checkpoint_path = os.path.join(
-        Config.CHECKPOINT_DIR,
-        "best_unet.pth"
-    )
-
-    # Training loop
-    for epoch in range(Config.EPOCHS):
-
-        model.train()
-
-        running_loss = 0.0
-
-        for images, masks in train_loader:
-
+    with torch.no_grad():
+        for images, masks in loader:
             images = images.to(device)
             masks = masks.to(device)
 
-            optimizer.zero_grad()
+            outputs = model(images)
+            loss = criterion(outputs, masks)
 
-            predictions = model(images)
+            batch_size = images.size(0)
+            running_loss += loss.item() * batch_size
+            sample_count += batch_size
 
-            loss = criterion(
-                predictions,
-                masks
-            )
+    return running_loss / max(sample_count, 1)
 
-            loss.backward()
 
-            optimizer.step()
+def main():
+    parser = argparse.ArgumentParser(
+        description="Train a U-Net model using LoveDA."
+    )
 
-            running_loss += loss.item()
+    parser.add_argument(
+        "--train-manifest",
+        default=str(
+            Config.PROCESSED_DATA_DIR / "loveda" / "train_manifest.csv"
+        ),
+    )
 
-        train_loss = (
-            running_loss / len(train_loader)
+    parser.add_argument(
+        "--val-manifest",
+        default=str(
+            Config.PROCESSED_DATA_DIR / "loveda" / "val_manifest.csv"
+        ),
+    )
+
+    parser.add_argument("--epochs", type=int, default=Config.EPOCHS)
+    parser.add_argument("--batch-size", type=int, default=Config.BATCH_SIZE)
+    parser.add_argument(
+        "--learning-rate",
+        type=float,
+        default=Config.LEARNING_RATE,
+    )
+
+    args = parser.parse_args()
+
+    if args.epochs <= 0 or args.batch_size <= 0:
+        parser.error("Epochs and batch size must be positive.")
+
+    if args.learning_rate <= 0:
+        parser.error("Learning rate must be positive.")
+
+    set_seed(Config.RANDOM_SEED)
+
+    train_dataset = LoveDAManifestDataset(args.train_manifest)
+    val_dataset = LoveDAManifestDataset(args.val_manifest)
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+        num_workers=0,
+        pin_memory=torch.cuda.is_available(),
+    )
+
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=args.batch_size,
+        shuffle=False,
+        num_workers=0,
+        pin_memory=torch.cuda.is_available(),
+    )
+
+    device = torch.device(
+        "cuda" if torch.cuda.is_available() else "cpu"
+    )
+
+    model = UNet(
+        in_channels=Config.IMAGE_CHANNELS,
+        num_classes=Config.NUM_CLASSES,
+    ).to(device)
+
+    criterion = nn.CrossEntropyLoss(ignore_index=Config.IGNORE_INDEX)
+
+    optimizer = torch.optim.Adam(
+        model.parameters(),
+        lr=args.learning_rate,
+    )
+
+    checkpoint_dir = Path(Config.CHECKPOINT_DIR)
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+
+    best_val_loss = float("inf")
+    best_checkpoint = checkpoint_dir / "best_loveda_model.pth"
+
+    print(f"Device: {device}")
+    print(f"Training samples: {len(train_dataset)}")
+    print(f"Validation samples: {len(val_dataset)}")
+
+    for epoch in range(args.epochs):
+        train_loss = train_one_epoch(
+            model,
+            train_loader,
+            criterion,
+            optimizer,
+            device,
         )
 
-        # Validation
-        model.eval()
-
-        validation_loss = 0.0
-
-        with torch.no_grad():
-
-            for images, masks in validation_loader:
-
-                images = images.to(device)
-                masks = masks.to(device)
-
-                predictions = model(images)
-
-                loss = criterion(
-                    predictions,
-                    masks
-                )
-
-                validation_loss += loss.item()
-
-        validation_loss /= len(validation_loader)
+        val_loss = validate(
+            model,
+            val_loader,
+            criterion,
+            device,
+        )
 
         print(
-            f"Epoch [{epoch + 1}/{Config.EPOCHS}] "
-            f"Training Loss: {train_loss:.4f} "
-            f"Validation Loss: {validation_loss:.4f}"
+            f"Epoch [{epoch + 1}/{args.epochs}] "
+            f"Train Loss: {train_loss:.4f} "
+            f"Validation Loss: {val_loss:.4f}"
         )
 
-        # Save best checkpoint
-        if validation_loss < best_validation_loss:
-
-            best_validation_loss = validation_loss
+        if np.isfinite(val_loss) and val_loss < best_val_loss:
+            best_val_loss = val_loss
 
             torch.save(
-                model.state_dict(),
-                checkpoint_path
+                {
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "epoch": epoch + 1,
+                    "validation_loss": val_loss,
+                    "num_classes": Config.NUM_CLASSES,
+                },
+                best_checkpoint,
             )
 
-            print("Best model checkpoint saved.")
+            print(f"Best checkpoint saved: {best_checkpoint}")
 
-    print("\nTraining completed!")
-
-    print(
-        f"Best validation loss: "
-        f"{best_validation_loss:.4f}"
-    )
-
-    print(
-        f"Model saved at: {checkpoint_path}"
-    )
+    print("\nTraining finished.")
+    print(f"Best validation loss: {best_val_loss:.4f}")
 
 
 if __name__ == "__main__":
-    train_model()
+    main()
