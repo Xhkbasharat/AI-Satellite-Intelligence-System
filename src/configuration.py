@@ -1,57 +1,43 @@
 
-"""Shared configuration values for satellite image processing."""
-
-from pathlib import Path
-
 from config import Config
 
 
-IMAGE_SIZE = Config.IMAGE_SIZE
-IMAGE_CHANNELS = Config.IMAGE_CHANNELS
-NUM_CLASSES = Config.NUM_CLASSES
-
-CLASS_NAMES = {
-    0: "Background",
-    1: "Water",
-    2: "Vegetation",
-    3: "Buildings",
-    4: "Bare Land",
-}
-
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
-DATA_DIR = PROJECT_ROOT / "data"
-RAW_IMAGE_DIR = DATA_DIR / "raw" / "images"
-RAW_MASK_DIR = DATA_DIR / "raw" / "masks"
-PROCESSED_DIR = DATA_DIR / "processed"
-
-MODEL_DIR = PROJECT_ROOT / "models"
-CHECKPOINT_DIR = MODEL_DIR / "checkpoints"
-TRAINED_MODEL_DIR = MODEL_DIR / "trained"
-
-RESULTS_DIR = PROJECT_ROOT / "static" / "results"
-UPLOADS_DIR = PROJECT_ROOT / "static" / "uploads"
+def get_config():
+    """Return the central project configuration."""
+    return Config
 
 
-def validate_configuration():
-    """Check that the configured class labels match the model."""
+def get_setting(name, default=None):
+    """Retrieve a configuration setting by name."""
 
-    if len(CLASS_NAMES) != NUM_CLASSES:
-        raise ValueError(
-            "CLASS_NAMES must contain exactly NUM_CLASSES entries."
-        )
+    if not isinstance(name, str):
+        raise TypeError("Setting name must be a string.")
 
-    expected_ids = set(range(NUM_CLASSES))
+    return getattr(Config, name, default)
 
-    if set(CLASS_NAMES.keys()) != expected_ids:
-        raise ValueError(
-            "Class IDs must be consecutive integers starting from zero."
-        )
 
-    if IMAGE_SIZE <= 0:
+def validate_config():
+    """Check that essential configuration values are valid."""
+
+    if Config.IMAGE_SIZE <= 0:
         raise ValueError("IMAGE_SIZE must be positive.")
 
-    if IMAGE_CHANNELS <= 0:
+    if Config.IMAGE_CHANNELS <= 0:
         raise ValueError("IMAGE_CHANNELS must be positive.")
+
+    if Config.NUM_CLASSES < 2:
+        raise ValueError("NUM_CLASSES must be at least 2.")
+
+    if Config.BATCH_SIZE <= 0:
+        raise ValueError("BATCH_SIZE must be positive.")
+
+    if Config.LEARNING_RATE <= 0:
+        raise ValueError("LEARNING_RATE must be positive.")
+
+    if Config.EPOCHS <= 0:
+        raise ValueError("EPOCHS must be positive.")
+
+    if Config.MAX_CONTENT_LENGTH <= 0:
+        raise ValueError("MAX_CONTENT_LENGTH must be positive.")
 
     return True
