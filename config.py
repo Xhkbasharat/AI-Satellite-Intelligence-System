@@ -16,14 +16,22 @@ class Config:
 
     DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
 
+    # Image and model settings
     IMAGE_SIZE = 256
     IMAGE_CHANNELS = 3
-    NUM_CLASSES = 5
+    NUM_CLASSES = 7
 
+    # Training settings
     BATCH_SIZE = 8
     LEARNING_RATE = 0.001
     EPOCHS = 30
+    RANDOM_SEED = 42
 
+    # Dataset settings
+    DATASET_NAME = "LoveDA"
+    IGNORE_INDEX = 255
+
+    # Upload settings
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024
 
     ALLOWED_EXTENSIONS = {
@@ -34,16 +42,27 @@ class Config:
         "jpeg",
     }
 
+    # Project directories
     DATA_DIR = PROJECT_ROOT / "data"
+
     RAW_IMAGE_DIR = DATA_DIR / "raw" / "images"
     RAW_MASK_DIR = DATA_DIR / "raw" / "masks"
+
     PROCESSED_DATA_DIR = DATA_DIR / "processed"
     SAMPLE_DATA_DIR = DATA_DIR / "sample"
 
+    # LoveDA dataset directories
+    LOVEDA_DIR = DATA_DIR / "LoveDA"
+    LOVEDA_TRAIN_DIR = LOVEDA_DIR / "Train"
+    LOVEDA_VAL_DIR = LOVEDA_DIR / "Val"
+    LOVEDA_TEST_DIR = LOVEDA_DIR / "Test"
+
+    # Model directories
     MODEL_DIR = PROJECT_ROOT / "models"
     CHECKPOINT_DIR = MODEL_DIR / "checkpoints"
     TRAINED_MODEL_DIR = MODEL_DIR / "trained"
 
+    # Application directories
     UPLOAD_FOLDER = PROJECT_ROOT / "static" / "uploads"
     RESULTS_FOLDER = PROJECT_ROOT / "static" / "results"
 
@@ -68,7 +87,7 @@ class Config:
 
 Config.create_directories()
 
-# Compatibility aliases for code using module-level settings.
+# Backward-compatible module-level settings
 IMAGE_SIZE = Config.IMAGE_SIZE
 IMAGE_CHANNELS = Config.IMAGE_CHANNELS
 NUM_CLASSES = Config.NUM_CLASSES
