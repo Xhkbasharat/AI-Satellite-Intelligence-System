@@ -7,11 +7,11 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 from config import Config
-from src.constants import NUM_CLASSES, IGNORE_INDEX
+from src.constants import convert_loveda_mask, validate_class_mask
 
 
 class LoveDADataset(Dataset):
-    """Load paired LoveDA satellite images and segmentation masks."""
+    """Load LoveDA satellite images and convert their segmentation masks."""
 
     def __init__(self, root_dir, split="Train", image_size=None):
         self.root_dir = Path(root_dir)
@@ -41,9 +41,7 @@ class LoveDADataset(Dataset):
         samples = []
 
         for image_path in sorted(
-            self.root_dir.glob(
-                f"{self.split}/**/images_png/*"
-            )
+            self.root_dir.glob(f"{self.split}/**/images_png/*")
         ):
             if image_path.suffix.lower() not in {
                 ".png", ".jpg", ".jpeg", ".tif", ".tiff"
@@ -78,22 +76,17 @@ class LoveDADataset(Dataset):
                 (self.image_size, self.image_size),
                 Image.Resampling.NEAREST,
             )
-            mask_array = np.asarray(mask, dtype=np.int64)
+            original_mask = np.asarray(mask, dtype=np.uint8)
 
-        valid_ids = set(range(NUM_CLASSES)) | {IGNORE_INDEX}
-        found_ids = set(np.unique(mask_array).tolist())
-        invalid_ids = found_ids - valid_ids
-
-        if invalid_ids:
-            raise ValueError(
-                f"Invalid class IDs in {mask_path}: "
-                f"{sorted(invalid_ids)}"
-            )
+        converted_mask = convert_loveda_mask(original_mask)
+        validate_class_mask(converted_mask)
 
         image_tensor = torch.from_numpy(
             image_array.transpose(2, 0, 1).copy()
         )
 
-        mask_tensor = torch.from_numpy(mask_array.copy()).long()
+        mask_tensor = torch.from_numpy(
+            converted_mask.astype(np.int64, copy=True)
+        ).long()
 
         return image_tensor, mask_tensor
