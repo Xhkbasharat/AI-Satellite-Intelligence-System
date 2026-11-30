@@ -1,194 +1,156 @@
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from config import Config
 
 
 class DoubleConv(nn.Module):
-    """
-    Two convolution layers with batch normalization
-    and ReLU activation.
-    """
+    """Two convolution layers with batch normalization and ReLU."""
 
     def __init__(self, in_channels, out_channels):
         super().__init__()
 
-        self.block = nn.Sequential(
+        self.layers = nn.Sequential(
             nn.Conv2d(
                 in_channels,
                 out_channels,
                 kernel_size=3,
                 padding=1,
-                bias=False
+                bias=False,
             ),
             nn.BatchNorm2d(out_channels),
             nn.ReLU(inplace=True),
-
             nn.Conv2d(
                 out_channels,
                 out_channels,
                 kernel_size=3,
                 padding=1,
-                bias=False
+                bias=False,
             ),
             nn.BatchNorm2d(out_channels),
-            nn.ReLU(inplace=True)
+            nn.ReLU(inplace=True),
         )
 
     def forward(self, x):
-        return self.block(x)
+        return self.layers(x)
 
 
 class UNet(nn.Module):
-    """
-    U-Net architecture for satellite image
-    semantic segmentation.
-    """
+    """U-Net architecture for satellite image segmentation."""
 
-    def __init__(
-        self,
-        in_channels=Config.IMAGE_CHANNELS,
-        num_classes=Config.NUM_CLASSES
-    ):
+    def __init__(self, in_channels=3, num_classes=7):
         super().__init__()
 
-        # Encoder
         self.encoder1 = DoubleConv(in_channels, 64)
         self.encoder2 = DoubleConv(64, 128)
         self.encoder3 = DoubleConv(128, 256)
         self.encoder4 = DoubleConv(256, 512)
 
-        self.pool = nn.MaxPool2d(2)
-
-        # Bottleneck
         self.bottleneck = DoubleConv(512, 1024)
 
-        # Decoder
-        self.upconv4 = nn.ConvTranspose2d(
-            1024, 512, kernel_size=2, stride=2
-        )
+        self.pool = nn.MaxPool2d(kernel_size=2)
+
+        self.upconv4 = nn.ConvTranspose2d(1024, 512, 2, stride=2)
         self.decoder4 = DoubleConv(1024, 512)
 
-        self.upconv3 = nn.ConvTranspose2d(
-            512, 256, kernel_size=2, stride=2
-        )
+        self.upconv3 = nn.ConvTranspose2d(512, 256, 2, stride=2)
         self.decoder3 = DoubleConv(512, 256)
 
-        self.upconv2 = nn.ConvTranspose2d(
-            256, 128, kernel_size=2, stride=2
-        )
+        self.upconv2 = nn.ConvTranspose2d(256, 128, 2, stride=2)
         self.decoder2 = DoubleConv(256, 128)
 
-        self.upconv1 = nn.ConvTranspose2d(
-            128, 64, kernel_size=2, stride=2
-        )
+        self.upconv1 = nn.ConvTranspose2d(128, 64, 2, stride=2)
         self.decoder1 = DoubleConv(128, 64)
 
-        # Output layer
         self.output = nn.Conv2d(
             64,
             num_classes,
-            kernel_size=1
+            kernel_size=1,
         )
 
     def forward(self, x):
+        enc1 = self.encoder1(x)
+        enc2 = self.encoder2(self.pool(enc1))
+        enc3 = self.encoder3(self.pool(enc2))
+        enc4 = self.encoder4(self.pool(enc3))
 
-        # Encoder path
-        e1 = self.encoder1(x)
+        bottleneck = self.bottleneck(self.pool(enc4))
 
-        e2 = self.encoder2(
-            self.pool(e1)
-        )
+        dec4 = self.upconv4(bottleneck)
+        dec4 = torch.cat((dec4, enc4), dim=1)
+        dec4 = self.decoder4(dec4)
 
-        e3 = self.encoder3(
-            self.pool(e2)
-        )
+        dec3 = self.upconv3(dec4)
+        dec3 = torch.cat((dec3, enc3), dim=1)
+        dec3 = self.decoder3(dec3)
 
-        e4 = self.encoder4(
-            self.pool(e3)
-        )
+        dec2 = self.upconv2(dec3)
+        dec2 = torch.cat((dec2, enc2), dim=1)
+        dec2 = self.decoder2(dec2)
 
-        # Bottleneck
-        b = self.bottleneck(
-            self.pool(e4)
-        )
+        dec1 = self.upconv1(dec2)
+        dec1 = torch.cat((dec1, enc1), dim=1)
+        dec1 = self.decoder1(dec1)
 
-        # Decoder path
-        d4 = self.upconv4(b)
-        d4 = torch.cat([d4, e4], dim=1)
-        d4 = self.decoder4(d4)
-
-        d3 = self.upconv3(d4)
-        d3 = torch.cat([d3, e3], dim=1)
-        d3 = self.decoder3(d3)
-
-        d2 = self.upconv2(d3)
-        d2 = torch.cat([d2, e2], dim=1)
-        d2 = self.decoder2(d2)
-
-        d1 = self.upconv1(d2)
-        d1 = torch.cat([d1, e1], dim=1)
-        d1 = self.decoder1(d1)
-
-        return self.output(d1)
+        return self.output(dec1)
 
 
 def load_segmentation_model(
-    model_path=None,
-    device=None
+    model_path,
+    device=None,
+    num_classes=None,
 ):
-    """
-    Initialize U-Net and optionally load
-    trained model weights.
-    """
+    """Load a trained segmentation checkpoint."""
 
-    if device is None:
-        device = torch.device(
-            "cuda" if torch.cuda.is_available()
-            else "cpu"
-        )
+    device = device or torch.device(
+        "cuda" if torch.cuda.is_available() else "cpu"
+    )
 
-    model = UNet()
+    num_classes = num_classes or Config.NUM_CLASSES
 
-    if model_path:
-        checkpoint = torch.load(
-            model_path,
-            map_location=device,
-            weights_only=True
-        )
+    model = UNet(
+        in_channels=Config.IMAGE_CHANNELS,
+        num_classes=num_classes,
+    ).to(device)
 
-        model.load_state_dict(checkpoint)
+    checkpoint = torch.load(
+        model_path,
+        map_location=device,
+        weights_only=True,
+    )
 
-    model.to(device)
+    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
+        checkpoint = checkpoint["model_state_dict"]
+
+    model.load_state_dict(checkpoint)
+    model.eval()
 
     return model
 
 
-def predict_segmentation(model, image, device=None):
-    """
-    Generate a land-cover segmentation map.
-    """
+def predict_segmentation(model, image_tensor, device=None):
+    """Predict segmentation labels for a CHW image tensor."""
 
-    if device is None:
-        device = next(model.parameters()).device
+    if not isinstance(image_tensor, torch.Tensor):
+        raise TypeError("image_tensor must be a PyTorch tensor.")
+
+    if image_tensor.ndim != 3:
+        raise ValueError("Input tensor must have shape (C, H, W).")
+
+    if image_tensor.shape[0] != Config.IMAGE_CHANNELS:
+        raise ValueError(
+            f"Expected {Config.IMAGE_CHANNELS} image channels."
+        )
+
+    device = device or next(model.parameters()).device
 
     model.eval()
 
-    image = torch.as_tensor(
-        image,
-        dtype=torch.float32,
-        device=device
-    )
-
-    if image.ndim == 3:
-        image = image.unsqueeze(0)
-
     with torch.no_grad():
-        predictions = model(image)
-        mask = torch.argmax(
-            predictions,
-            dim=1
-        )
+        image_tensor = image_tensor.unsqueeze(0).to(device)
+        logits = model(image_tensor)
+        prediction = torch.argmax(logits, dim=1)
 
-    return mask.squeeze(0).cpu().numpy()
+    return prediction.squeeze(0).cpu().numpy()
