@@ -10,6 +10,7 @@ from torch.utils.data import DataLoader
 
 from config import Config
 from training.manifest_dataset import LoveDAManifestDataset
+from training.checkpoints import save_checkpoint
 from src.segmentation import UNet
 
 
@@ -80,19 +81,33 @@ def main():
     parser.add_argument(
         "--train-manifest",
         default=str(
-            Config.PROCESSED_DATA_DIR / "loveda" / "train_manifest.csv"
+            Config.PROCESSED_DATA_DIR
+            / "loveda"
+            / "train_manifest.csv"
         ),
     )
 
     parser.add_argument(
         "--val-manifest",
         default=str(
-            Config.PROCESSED_DATA_DIR / "loveda" / "val_manifest.csv"
+            Config.PROCESSED_DATA_DIR
+            / "loveda"
+            / "val_manifest.csv"
         ),
     )
 
-    parser.add_argument("--epochs", type=int, default=Config.EPOCHS)
-    parser.add_argument("--batch-size", type=int, default=Config.BATCH_SIZE)
+    parser.add_argument(
+        "--epochs",
+        type=int,
+        default=Config.EPOCHS,
+    )
+
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=Config.BATCH_SIZE,
+    )
+
     parser.add_argument(
         "--learning-rate",
         type=float,
@@ -109,8 +124,13 @@ def main():
 
     set_seed(Config.RANDOM_SEED)
 
-    train_dataset = LoveDAManifestDataset(args.train_manifest)
-    val_dataset = LoveDAManifestDataset(args.val_manifest)
+    train_dataset = LoveDAManifestDataset(
+        args.train_manifest
+    )
+
+    val_dataset = LoveDAManifestDataset(
+        args.val_manifest
+    )
 
     train_loader = DataLoader(
         train_dataset,
@@ -125,7 +145,6 @@ def main():
         batch_size=args.batch_size,
         shuffle=False,
         num_workers=0,
-        pin_memory=torch.cuda.is_available(),
     )
 
     device = torch.device(
@@ -137,7 +156,9 @@ def main():
         num_classes=Config.NUM_CLASSES,
     ).to(device)
 
-    criterion = nn.CrossEntropyLoss(ignore_index=Config.IGNORE_INDEX)
+    criterion = nn.CrossEntropyLoss(
+        ignore_index=Config.IGNORE_INDEX
+    )
 
     optimizer = torch.optim.Adam(
         model.parameters(),
@@ -148,13 +169,17 @@ def main():
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     best_val_loss = float("inf")
-    best_checkpoint = checkpoint_dir / "best_loveda_model.pth"
+
+    best_checkpoint = (
+        checkpoint_dir / "best_loveda_model.pth"
+    )
 
     print(f"Device: {device}")
     print(f"Training samples: {len(train_dataset)}")
     print(f"Validation samples: {len(val_dataset)}")
 
     for epoch in range(args.epochs):
+
         train_loss = train_one_epoch(
             model,
             train_loader,
@@ -177,20 +202,21 @@ def main():
         )
 
         if np.isfinite(val_loss) and val_loss < best_val_loss:
+
             best_val_loss = val_loss
 
-            torch.save(
-                {
-                    "model_state_dict": model.state_dict(),
-                    "optimizer_state_dict": optimizer.state_dict(),
-                    "epoch": epoch + 1,
-                    "validation_loss": val_loss,
-                    "num_classes": Config.NUM_CLASSES,
-                },
-                best_checkpoint,
+            save_checkpoint(
+                model=model,
+                optimizer=optimizer,
+                epoch=epoch + 1,
+                validation_loss=val_loss,
+                output_path=best_checkpoint,
+                num_classes=Config.NUM_CLASSES,
             )
 
-            print(f"Best checkpoint saved: {best_checkpoint}")
+            print(
+                f"Best checkpoint saved: {best_checkpoint}"
+            )
 
     print("\nTraining finished.")
     print(f"Best validation loss: {best_val_loss:.4f}")
