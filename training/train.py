@@ -11,6 +11,10 @@ from torch.utils.data import DataLoader
 from config import Config
 from training.manifest_dataset import LoveDAManifestDataset
 from training.checkpoints import save_checkpoint
+from training.class_weights import (
+    calculate_class_weights,
+    save_class_weights,
+)
 from src.segmentation import UNet
 
 
@@ -41,6 +45,9 @@ def train_one_epoch(model, loader, criterion, optimizer, device):
         outputs = model(images)
         loss = criterion(outputs, masks)
 
+        if not torch.isfinite(loss):
+            raise RuntimeError("Training loss is not finite.")
+
         loss.backward()
         optimizer.step()
 
@@ -65,6 +72,9 @@ def validate(model, loader, criterion, device):
 
             outputs = model(images)
             loss = criterion(outputs, masks)
+
+            if not torch.isfinite(loss):
+                raise RuntimeError("Validation loss is not finite.")
 
             batch_size = images.size(0)
             running_loss += loss.item() * batch_size
@@ -96,22 +106,18 @@ def main():
         ),
     )
 
-    parser.add_argument(
-        "--epochs",
-        type=int,
-        default=Config.EPOCHS,
-    )
-
-    parser.add_argument(
-        "--batch-size",
-        type=int,
-        default=Config.BATCH_SIZE,
-    )
-
+    parser.add_argument("--epochs", type=int, default=Config.EPOCHS)
+    parser.add_argument("--batch-size", type=int, default=Config.BATCH_SIZE)
     parser.add_argument(
         "--learning-rate",
         type=float,
         default=Config.LEARNING_RATE,
+    )
+
+    parser.add_argument(
+        "--use-class-weights",
+        action="store_true",
+        help="Use calculated LoveDA class weights.",
     )
 
     args = parser.parse_args()
@@ -124,13 +130,11 @@ def main():
 
     set_seed(Config.RANDOM_SEED)
 
-    train_dataset = LoveDAManifestDataset(
-        args.train_manifest
-    )
+    train_dataset = LoveDAManifestDataset(args.train_manifest)
+    val_dataset = LoveDAManifestDataset(args.val_manifest)
 
-    val_dataset = LoveDAManifestDataset(
-        args.val_manifest
-    )
+    if len(train_dataset) == 0 or len(val_dataset) == 0:
+        parser.error("Training and validation datasets must not be empty.")
 
     train_loader = DataLoader(
         train_dataset,
@@ -156,8 +160,39 @@ def main():
         num_classes=Config.NUM_CLASSES,
     ).to(device)
 
+    class_weights = None
+
+    if args.use_class_weights:
+        mask_paths = [
+            sample["mask"]
+            for sample in train_dataset.samples
+        ]
+
+        weights = calculate_class_weights(
+            mask_paths,
+            num_classes=Config.NUM_CLASSES,
+            ignore_index=Config.IGNORE_INDEX,
+        )
+
+        weights_path = (
+            Config.PROCESSED_DATA_DIR
+            / "loveda"
+            / "class_weights.npy"
+        )
+
+        save_class_weights(weights, weights_path)
+
+        class_weights = torch.tensor(
+            weights,
+            dtype=torch.float32,
+            device=device,
+        )
+
+        print(f"Class weights saved: {weights_path}")
+
     criterion = nn.CrossEntropyLoss(
-        ignore_index=Config.IGNORE_INDEX
+        weight=class_weights,
+        ignore_index=Config.IGNORE_INDEX,
     )
 
     optimizer = torch.optim.Adam(
@@ -169,17 +204,14 @@ def main():
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     best_val_loss = float("inf")
-
-    best_checkpoint = (
-        checkpoint_dir / "best_loveda_model.pth"
-    )
+    best_checkpoint = checkpoint_dir / "best_loveda_model.pth"
 
     print(f"Device: {device}")
     print(f"Training samples: {len(train_dataset)}")
     print(f"Validation samples: {len(val_dataset)}")
+    print(f"Class weighting enabled: {args.use_class_weights}")
 
     for epoch in range(args.epochs):
-
         train_loss = train_one_epoch(
             model,
             train_loader,
@@ -202,7 +234,6 @@ def main():
         )
 
         if np.isfinite(val_loss) and val_loss < best_val_loss:
-
             best_val_loss = val_loss
 
             save_checkpoint(
@@ -214,9 +245,7 @@ def main():
                 num_classes=Config.NUM_CLASSES,
             )
 
-            print(
-                f"Best checkpoint saved: {best_checkpoint}"
-            )
+            print(f"Best checkpoint saved: {best_checkpoint}")
 
     print("\nTraining finished.")
     print(f"Best validation loss: {best_val_loss:.4f}")
