@@ -1,293 +1,268 @@
+# 🛰️ AI SATELLITE INTELLIGENCE SYSTEM
 
-<div align="center">
+<h3 align="center">🌌 Turning Satellite Imagery into Geospatial Intelligence</h3>
 
-#  AI SATELLITE INTELLIGENCE SYSTEM
+<p align="center">
+  <strong>ARTIFICIAL INTELLIGENCE • DEEP LEARNING • COMPUTER VISION • EARTH OBSERVATION</strong>
+</p>
 
-### 🌍 Turning Satellite Images into Intelligent Geospatial Insights
+<p align="center">
+  <img src="https://img.shields.io/badge/AI-RESEARCH%20LAB-9333EA?style=for-the-badge&logo=openai&logoColor=white" />
+  <img src="https://img.shields.io/badge/PyTorch-DEEP%20LEARNING-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" />
+  <img src="https://img.shields.io/badge/GEOSPATIAL-INTELLIGENCE-06B6D4?style=for-the-badge" />
+</p>
 
-<img src="https://img.shields.io/badge/AI-Artificial%20Intelligence-8A2BE2?style=for-the-badge">
-<img src="https://img.shields.io/badge/Machine%20Learning-Deep%20Learning-blue?style=for-the-badge">
-<img src="https://img.shields.io/badge/Computer%20Vision-Image%20Analysis-00BCD4?style=for-the-badge">
-<img src="https://img.shields.io/badge/Python-3.10%2B-yellow?style=for-the-badge">
-<img src="https://img.shields.io/badge/Status-Under%20Development-orange?style=for-the-badge">
-
-<br>
-
-**An Advanced AI-Powered Platform for Satellite Image Analysis, Land-Cover Classification and Environmental Change Detection.**
-
-</div>
-
----
-
-##  ABOUT THE PROJECT
-
-The **AI Satellite Intelligence System** is an advanced Artificial Intelligence and Machine Learning project designed to transform satellite imagery into meaningful geographical intelligence.
-
-Using Deep Learning, Computer Vision and Geospatial Analytics, the platform aims to identify land-cover patterns, detect environmental changes and analyze geographical regions.
-
-Our goal is to develop an intelligent system that helps understand changes happening across our planet.
+<p align="center">
+  <img src="https://img.shields.io/badge/STATUS-UNDER%20DEVELOPMENT-F59E0B?style=flat-square" />
+  <img src="https://img.shields.io/badge/MODEL-U--NET-A855F7?style=flat-square" />
+  <img src="https://img.shields.io/badge/DOMAIN-REMOTE%20SENSING-10B981?style=flat-square" />
+</p>
 
 ---
 
-##  KEY FEATURES
+## 🔮 PROJECT OVERVIEW
 
-| Feature | Description |
+An AI-powered satellite intelligence platform designed to transform raw satellite imagery into meaningful geographical insights.
+
+Combining deep learning, semantic segmentation, computer vision, and geospatial analytics, this project aims to help analyze Earth's surface and monitor environmental changes.
+
+<p align="center">
+  <img src="https://placehold.co/1000x420/160D2B/C4B5FD?text=AI+RESEARCH+LAB+%7C+SATELLITE+INTELLIGENCE" width="100%" alt="AI Satellite Intelligence banner" />
+</p>
+
+## ✨ INTELLIGENT CAPABILITIES
+
+| Module | Description |
 |---|---|
-| 🛰️ Satellite Image Analysis | Upload and analyze satellite imagery |
-| 🌳 Deforestation Monitoring | Identify potential forest-cover changes |
-| 🌊 Flood Detection | Analyze potential flood-affected regions |
-| 🏙️ Urban Expansion | Monitor changes in built-up areas |
-| 🌱 Land-Cover Classification | Classify water, vegetation, buildings and bare land |
-| 🔍 Change Detection | Compare satellite images from different dates |
-| 🗺️ Geospatial Analysis | Calculate affected geographical areas |
-| 📊 AI Visualization | Display segmentation masks and analysis results |
-| 🧠 Deep Learning | Use U-Net for semantic segmentation |
+| 🗺️ Land-Cover Segmentation | Classify geographical land-cover categories |
+| 🌳 Deforestation Monitoring | Analyze forest-cover changes |
+| 🌊 Flood Detection | Support identification of flood-affected areas |
+| 🏙️ Urban Expansion | Analyze built-up area development |
+| 🔄 Change Detection | Compare satellite imagery across time |
+| 📐 Geospatial Analytics | Calculate areas and visualize spatial information |
 
----
+## 🧠 TECHNOLOGY ECOSYSTEM
 
-##  ARTIFICIAL INTELLIGENCE TECHNOLOGY
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,pytorch,opencv,flask,git,github&theme=dark" />
+</p>
 
-<div align="center">
-
-| AI Technology | Application |
+| Technology | Role |
 |---|---|
-| U-Net Architecture | Semantic Segmentation |
-| Convolutional Neural Networks | Image Feature Extraction |
-| Computer Vision | Satellite Image Processing |
-| Deep Learning | Land-Cover Classification |
-| Image Change Detection | Geographical Comparison |
-| Geospatial Intelligence | Area and Location Analysis |
+| Python | Core programming |
+| PyTorch | Deep-learning framework |
+| U-Net | Semantic segmentation architecture |
+| OpenCV | Image processing |
+| Rasterio | Satellite raster processing |
+| GeoPandas | Geospatial analysis |
+| NumPy | Numerical computing |
+| Plotly | Data visualization |
+| Flask | Web application |
+| Pytest | Automated testing |
 
-</div>
+## ⚡ AI PROCESSING PIPELINE
 
----
+```mermaid
+flowchart TD
+    A["🛰️ Satellite Imagery"] --> B["Image Preprocessing"]
+    B --> C["AI Research Pipeline"]
+    C --> D["U-Net Deep Learning"]
+    D --> E["Land-Cover Prediction"]
+    E --> F["Geospatial Analytics"]
+    F --> G["Interactive Intelligence Dashboard"]
 
-##  TECHNOLOGY STACK
+    style A fill:#3B0764,color:#fff
+    style C fill:#581C87,color:#fff
+    style D fill:#6B21A8,color:#fff
+    style G fill:#164E63,color:#fff
+```
 
-### Programming Language
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-
-### AI / ML
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![Scikit Learn](https://img.shields.io/badge/Scikit--Learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
-
-### Computer Vision and Geospatial
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-![Rasterio](https://img.shields.io/badge/Rasterio-Geospatial-228B22?style=for-the-badge)
-![GeoPandas](https://img.shields.io/badge/GeoPandas-139C5A?style=for-the-badge)
-
-### Web Development
-![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-
----
-
-##  PROJECT ARCHITECTURE
+## 🗂️ SYSTEM ARCHITECTURE
 
 ```text
 AI-Satellite-Intelligence-System/
-│
-├── app.py
-├── config.py
-├── requirements.txt
-├── README.md
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── sample/
-│
-├── models/
-│   ├── checkpoints/
-│   └── trained/
 │
 ├── src/
 │   ├── preprocessing.py
 │   ├── segmentation.py
 │   ├── change_detection.py
 │   ├── geospatial.py
-│   └── visualization.py
+│   ├── visualization.py
+│   ├── constants.py
+│   └── reporting.py
 │
 ├── training/
-│   ├── dataset.py
 │   ├── train.py
-│   └── evaluate.py
-│
-├── templates/
-│   └── index.html
-│
-├── static/
-│   ├── css/
-│   └── js/
+│   ├── evaluate.py
+│   ├── inference.py
+│   ├── inference_engine.py
+│   ├── predict_cli.py
+│   ├── prediction_report.py
+│   ├── experiment.py
+│   ├── experiment_logger.py
+│   ├── early_stopping.py
+│   ├── scheduler.py
+│   ├── device.py
+│   └── seed.py
 │
 ├── tests/
-│   ├── test_preprocessing.py
-│   └── test_geospatial.py
+├── templates/
+├── static/
+├── docs/
+├── models/
+├── outputs/
+├── data/
 │
-└── notebooks/
+├── app.py
+├── config.py
+├── requirements.txt
+├── requirements-dev.txt
+└── README.md
 ```
 
----
+*Architecture illustration; see the repository for the complete file structure.*
 
-##  INSTALLATION GUIDE
+## 🚀 INSTALLATION
 
-### 1️⃣ Clone Repository
+**1. Clone the repository**
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/AI-Satellite-Intelligence-System.git
-```
-
-### 2️⃣ Open Project Directory
-
-```bash
 cd AI-Satellite-Intelligence-System
 ```
 
-### 3️⃣ Create Virtual Environment
+**2. Create a virtual environment**
 
 ```bash
 python -m venv venv
 ```
 
-Activate environment:
+**3. Activate it**
 
-**Windows**
+Windows:
+
 ```bash
 venv\Scripts\activate
 ```
 
-**Linux / macOS**
+Linux / macOS:
+
 ```bash
 source venv/bin/activate
 ```
 
-### 4️⃣ Install PyTorch
-
-Install the appropriate CPU or CUDA version:
-
-https://pytorch.org/get-started/locally/
-
-### 5️⃣ Install Dependencies
+**4. Install dependencies**
 
 ```bash
 pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
-### 6️⃣ Run Application
+## 🧬 MODEL TRAINING
+
+The project includes a U-Net training pipeline and supporting utilities for:
+
+- Training and validation
+- Experiment tracking
+- Learning-rate scheduling
+- Early stopping
+- Checkpoint management
+- Reproducible experiments
+- Optional class weighting
+
+Example command, subject to dataset and pipeline verification:
+
+```bash
+python -m training.train --epochs 30 --batch-size 8
+```
+
+## 🔍 SATELLITE IMAGE PREDICTION
+
+Example prediction command:
+
+```bash
+python -m training.predict_cli --image data/sample_satellite.png
+```
+
+Intended outputs include:
+
+- Predicted segmentation masks
+- Class-wise pixel statistics
+- JSON prediction reports
+
+## 🌍 DATASET
+
+The project is being prepared for the **LoveDA land-cover dataset**.
+
+Expected local directory:
+
+```text
+data/LoveDA/
+```
+
+Dataset structure, class labels, and preprocessing compatibility must be verified before training.
+
+> Large datasets and model checkpoints should not be committed directly to GitHub.
+
+## 📊 TESTING
+
+Run the test suite:
+
+```bash
+pytest -v
+```
+
+Run a specific test:
+
+```bash
+pytest tests/test_segmentation.py -v
+```
+
+## 🌐 INTERACTIVE DASHBOARD
+
+Launch the Flask application:
 
 ```bash
 python app.py
 ```
 
-Open your browser:
+Open the local address shown in your terminal.
 
-```text
-http://127.0.0.1:5000
-```
+## 🛣️ DEVELOPMENT ROADMAP
 
----
+- [x] Initial project architecture
+- [x] Image preprocessing modules
+- [x] U-Net segmentation architecture
+- [x] Geospatial analysis modules
+- [x] Visualization components
+- [x] Training utility modules
+- [x] Experiment tracking utilities
+- [x] Prediction CLI and reporting
+- [ ] Verify LoveDA dataset and label mapping
+- [ ] Complete training pipeline integration
+- [ ] Run and validate automated tests
+- [ ] Train and evaluate the model
+- [ ] Validate environmental monitoring workflows
+- [ ] Complete dashboard integration
+- [ ] Deployment and final documentation
 
-##  MODEL TRAINING
+## ⚠️ PROJECT STATUS
 
-Prepare labeled satellite imagery using the following structure:
+**Active Development**
 
-```text
-data/raw/
-├── images/
-│   ├── image_001.tif
-│   └── image_002.tif
-│
-└── masks/
-    ├── image_001.png
-    └── image_002.png
-```
-
-Train the U-Net model:
-
-```bash
-python -m training.train
-```
-
-Evaluate the model:
-
-```bash
-python -m training.evaluate
-```
-
-*Note: The evaluation module currently provides functions rather than a standalone command-line workflow. A dedicated evaluation runner will be added.*
+This is a research and development project. Dataset compatibility, model performance, and end-to-end workflows still require validation. Outputs should not be treated as authoritative environmental assessments without independent verification.
 
 ---
 
-##  MODEL PERFORMANCE METRICS
+## 👨‍💻 DEVELOPER
 
-The project will evaluate its trained models using:
+<p align="center">
+  <strong>Sheikh Basharat Akbar</strong><br/>
+  AI • Deep Learning • Computer Vision • Geospatial Intelligence
+</p>
 
-- 🎯 Pixel Accuracy
-- 📐 Mean Intersection over Union (mIoU)
-- 🔬 Dice Coefficient
-- 📊 Confusion Matrix
-- ⚖️ Per-Class Performance
-
-Performance figures will be added after training and independent testing on a suitable satellite imagery dataset.
-
----
-
-##  FUTURE ENHANCEMENTS
-
-- 🌍 Multi-spectral satellite image analysis
-- 🧠 Vision Transformer integration
-- 🌳 Advanced deforestation monitoring
-- 🌊 Deep-learning-based flood segmentation
-- 🛰️ Sentinel satellite data integration
-- ☁️ Cloud and shadow detection
-- 🗺️ Interactive GIS mapping
-- 🤖 Automated environmental intelligence reports
-- 🔍 Explainable AI for satellite predictions
-
----
-
-##  PROJECT GOALS
-
-Our long-term vision is to create an intelligent Earth observation platform that combines modern AI research with practical geospatial applications.
-
-The system is intended to support environmental monitoring, geographical research and data-driven decision-making.
-
----
-
-##  DEVELOPER
-
-<div align="center">
-
-### **SHEIKH BASHARAT AKBAR**
-
- AI / ML Project Developer
-
- Python | Machine Learning | Deep Learning | Computer Vision
-
- Building intelligent solutions through Artificial Intelligence.
-
-</div>
-
----
-
-##  LICENSE
-
-This project is licensed under the **MIT License**.
-
----
-
-<div align="center">
-
-###  INTELLIGENCE FROM ABOVE. INSIGHTS FOR EARTH.
-
-**AI Satellite Intelligence System**
-
-⭐ If you find this project interesting, consider giving the repository a star!
-
-<img src="https://img.shields.io/badge/Made%20with-Python-blue?style=for-the-badge">
-<img src="https://img.shields.io/badge/Powered%20by-AI-purple?style=for-the-badge">
-
-</div>
+<p align="center">
+  <strong>🪐 EXPLORING EARTH THROUGH ARTIFICIAL INTELLIGENCE</strong><br/>
+  <sub>From Satellite Pixels to Intelligent Insights.</sub>
+</p>
