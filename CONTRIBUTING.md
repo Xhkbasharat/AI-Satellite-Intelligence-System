@@ -13,7 +13,7 @@ Contributions, bug reports, feature suggestions, and documentation improvements 
 4. Install project dependencies.
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-Satellite-Intelligence-System.git
+git clone https://github.com/xhkbasharat/AI-Satellite-Intelligence-System.git
 cd AI-Satellite-Intelligence-System
 
 python -m venv venv
