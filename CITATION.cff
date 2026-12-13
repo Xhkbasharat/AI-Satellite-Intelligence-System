@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this project in your research, please cite it."
+type: software
+title: "AI Satellite Intelligence System"
+abstract: "An AI-powered satellite image analysis platform for land-cover segmentation, change detection, and geospatial intelligence."
+authors:
+  - family-names: "Akbar"
+    given-names: "Sheikh Basharat"
+keywords:
+  - Artificial Intelligence
+  - Satellite Imagery
+  - Remote Sensing
+  - Deep Learning
+  - Semantic Segmentation
+  - Geospatial Analysis
+  - U-Net
+  - LoveDA
+license: MIT
+repository-code: "https://github.com/YOUR-USERNAME/AI-Satellite-Intelligence-System"
